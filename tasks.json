@@ -1,0 +1,7 @@
+[
+  {"name": "explain-recursion", "prompt": "Explain recursion to a junior developer with one short code example."},
+  {"name": "fix-bug", "prompt": "This Python function sometimes returns None instead of a list. How do I debug it?"},
+  {"name": "summarize-pr", "prompt": "Summarize what a pull request that refactors a tool registry into handlers would change."},
+  {"name": "sql-query", "prompt": "Write a SQL query to get the top 5 customers by total order value in the last 30 days."},
+  {"name": "regex", "prompt": "Write a regex to extract semantic version numbers like 1.2.3 from text, and explain it."}
+]
