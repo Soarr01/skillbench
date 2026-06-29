@@ -106,13 +106,37 @@ Chạy lại cùng 4 skill qua 3 tier model (đo thật, `--model`, repeat 5). C
 
 **Kết luận xuyên tier:** 9/12 ô đắt thật, **0/12 cải thiện chất lượng** — finding độc lập model. Tác dụng skill *phụ thuộc model* (ponytail +33% trên Haiku vs +10% trên Opus do model nhỏ lan man). Skill nhẹ (karpathy) trung tính chi phí nhưng vẫn vô ích về pass-rate.
 
-## Prior art & tham chiếu
+## Định vị — skillbench LÀ gì (và KHÔNG phải gì)
 
-skillbench lấp một khoảng trống có thật: Anthropic công bố *cơ chế* Agent Skills (progressive disclosure, ~100 token/skill metadata) nhưng **không** có benchmark đo skill *cải thiện chất lượng* hay chỉ phình context.
+> ⚠️ **skillbench KHÔNG tự nhận là benchmark đầu tiên cho agent skill.** Tính tới đầu 2026 đã có nhiều preprint học thuật đo skill có giúp không, trong harness thật, với thiết kế paired (xem *Related work* bên dưới). skillbench **không** tranh "đầu tiên" ở bất kỳ trục nào đó.
 
-- **Vercel — "AGENTS.md outperforms skills in our agent evals"** (1/2026): đo pass-rate no-docs 53% / Skills 53% (**+0pp**, skill *không fire 56% lần*) / Skills+instructions 79% / AGENTS.md tĩnh 100%. Prior art gần nhất; skillbench thêm cost + repeat + CI. <https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals>
+Cái skillbench **thật sự** đóng góp, đặt cạnh prior art:
+
+1. **Soi đúng đám prompt-skill *cộng đồng* đang viral** — caveman, ponytail, superpowers/systematic-debugging, karpathy-guidelines — mà các benchmark học thuật (SkillsBench, SkillTester, AgentSkillOS…) **không** đo riêng. Họ test skill SKILL.md "chính thống" hoặc skill tự sinh; không đo đám skill trend trên GitHub mà người ta đang tranh cãi.
+2. **Phán quyết cost × quality trong một harness, kèm error bar thống kê** — bootstrap CI pair-theo-task trên hiệu cost + oracle tất định kiểu SWE-bench `PASS_TO_PASS` (không phải LLM-judge pairwise).
+3. **Một probe độc lập, chi phí thấp, tái lập hoàn toàn** — các benchmark học thuật tự báo cáo số của mình và chưa ai replicate độc lập; skillbench đủ nhỏ để ai cũng chạy lại.
+4. **Minh hoạ cụ thể hiệu ứng measurement-plane** (api proxy vs harness thật) trên cùng skill — chứng thực, không phải phát hiện, một điểm mà SkillsBench cũng nêu.
+
+Phạm vi trung thực: đây là một **probe hẹp, nghịch chiều**, không phải leaderboard toàn diện. Hãy coi nó như phần bổ trợ — và một kiểm-chứng độc lập — cho các công trình dưới đây.
+
+## Related work — benchmark skill 2026
+
+Tới đầu 2026, câu hỏi "skill có giúp không?" đã là một mảng nghiên cứu sôi động. Các paper sát skillbench nhất (đều là arXiv preprint; số liệu do tác giả tự báo cáo, chưa được kiểm chứng độc lập tại thời điểm viết):
+
+| Công trình | Làm gì | Quan hệ với skillbench |
+|---|---|---|
+| **SkillsBench** ([arXiv:2602.12670](https://arxiv.org/abs/2602.12670), BenchFlow) | Tự nhận "benchmark đầu tiên đánh giá có hệ thống Agent Skills cải thiện hiệu năng": paired vanilla-vs-skill, ~84 task / 11 domain / 7,308 trajectory, chạy **trong Claude Code / Gemini CLI / Codex CLI**; +16.2pp, 16 task âm; nêu rõ harness chi phối. | Prior art gần nhất; sở hữu claim "đầu tiên / tổng quát". skillbench khác ở: skill cộng đồng + cost×quality + CI. |
+| **How Well Do Agentic Skills Work in the Wild** ([arXiv:2604.04323](https://arxiv.org/abs/2604.04323), UCSB/MIT) | 34,198 skill SKILL.md thật, retrieval-at-scale trong harness native; lợi ích **tụt về baseline** khi điều kiện thực tế (vài model xuống dưới baseline). | Bằng chứng mạnh skill không giúp ổn định; tập trung retrieval-at-scale, không phải cost. |
+| **SkillTester** ([arXiv:2603.28815](https://arxiv.org/abs/2603.28815), Peking Univ.) | Utility paired baseline-vs-skill; skill có ích chỉ khi mở task mới **hoặc giảm token cost / thời gian**. | Sát nhất ở trục token-cost. |
+| **SkillReducer** ([arXiv:2603.29919](https://arxiv.org/abs/2603.29919), HKUST) | 55,315 skill; đo trực tiếp token-cost-vs-quality của nội dung skill; "less-is-more" (nén mạnh, +2.8% chất lượng). | Liền kề: tối ưu nội dung skill chứ không benchmark kết quả. |
+| **AgentSkillOS** ([arXiv:2603.02176](https://arxiv.org/abs/2603.02176), Shanghai AI Lab) | Benchmark skill 30 task, LLM-judge pairwise (Bradley-Terry) vs Claude Code thường. | Chỉ chất lượng; không báo token/cost — chỗ skillbench bù vào. |
+
+## Tham chiếu khác
+
+- **Sypherd et al. — "Token Cost"** ([arXiv:2505.14880](https://arxiv.org/abs/2505.14880)): lập cách đánh giá prompting theo hiệu suất (điểm/token); "tăng token → lợi ích giảm mạnh". Nền tảng khái niệm, nhưng đo trên benchmark trần, không phải harness hay skill.
+- **Vercel — "AGENTS.md outperforms skills in our agent evals"** (1/2026): đo pass-rate no-docs 53% / Skills 53% (**+0pp**, skill *không fire 56% lần*) / Skills+instructions 79% / AGENTS.md tĩnh 100%. Là blog, không phải benchmark. <https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals>
 - **Scott Logic — "Ponytail, YAGNI, and the problem with prompt benchmarks"** (6/2026): benchmark "ponytail" gây hiểu lầm vì **baseline bị làm tệ giả tạo** (hook fire trên cả baseline). Động lực cho oracle khách quan + baseline công bằng của skillbench. <https://blog.scottlogic.com/2026/06/16/ponytail-yagni-and-the-problem-with-prompt-benchmarks.html>
 - **Anthropic — "Adding Error Bars to Evals"** (Miller 2024): bài học → **paired-difference test trên cùng task** (skillbench chạy cùng task cả 2 arm). <https://www.anthropic.com/research/statistical-approach-to-model-evals>
 - **SWE-bench** (MIT): khái niệm **FAIL_TO_PASS / PASS_TO_PASS** + resolve-rate. <https://github.com/SWE-bench/SWE-bench>
 - **Aider polyglot benchmark** (Exercism, Python track MIT): nguồn 3 task thật trong fixture. <https://github.com/Aider-AI/polyglot-benchmark>
-- **Chroma — "Context Rot"** (2025) & **Sypherd et al. "Token Cost"** (arXiv:2505.14880): "thêm context ≠ tốt hơn"; Token Cost = token/điểm-chất-lượng. <https://www.trychroma.com/research/context-rot>
+- **Chroma — "Context Rot"** (2025): "thêm context ≠ tốt hơn" — chất lượng suy giảm khi cửa sổ context đầy dần. <https://www.trychroma.com/research/context-rot>

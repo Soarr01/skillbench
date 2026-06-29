@@ -108,13 +108,37 @@ The same 4 skills re-run across 3 model tiers (real-measured, `--model`, repeat 
 
 **Cross-tier conclusion:** 9/12 cells are genuinely more expensive, **0/12 improve quality** — a model-independent finding. The skill's *behavioral* effect *is* model-dependent (ponytail +33% on Haiku vs +10% on Opus, because the smaller model rambles). The light skill (karpathy) is cost-neutral but still useless on pass-rate.
 
-## Prior art & references
+## Positioning — what skillbench is (and is NOT)
 
-skillbench fills a real gap: Anthropic published the *mechanism* of Agent Skills (progressive disclosure, ~100 tokens/skill of metadata) but **no** benchmark measuring whether a skill *improves quality* or merely bloats context.
+> ⚠️ **skillbench does NOT claim to be the first benchmark for agent skills.** As of early 2026 several academic preprints already measure whether skills help, inside real harnesses, with paired designs (see *Related work* below). skillbench is **not** competing for "first" on any of those axes.
 
-- **Vercel — "AGENTS.md outperforms skills in our agent evals"** (Jan 2026): measured pass-rate no-docs 53% / Skills 53% (**+0pp**, the skill *didn't fire 56% of the time*) / Skills+instructions 79% / static AGENTS.md 100%. The closest prior art; skillbench adds cost + repeat + CI. <https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals>
+What skillbench **does** offer, against that prior art:
+
+1. **It targets the viral *community* prompt-skills** — caveman, ponytail, superpowers/systematic-debugging, karpathy-guidelines — which the academic benchmarks (SkillsBench, SkillTester, AgentSkillOS, …) do **not** specifically evaluate. They test "official" SKILL.md packages or self-generated skills; they do not measure the GitHub-trending skills people are actually arguing about.
+2. **A joint cost × quality verdict in a single harness, with statistical error bars** — paired-by-task bootstrap CI on the cost difference + a deterministic, SWE-bench-style `PASS_TO_PASS` oracle (not LLM-judge pairwise).
+3. **An independent, low-cost, fully reproducible probe** — the academic benchmarks report their own self-defined numbers and have not been externally replicated; skillbench is small enough that anyone can re-run it.
+4. **A concrete demonstration of the measurement-plane effect** (api proxy vs real harness) on the same skills — corroborating, not discovering, a point SkillsBench also raises.
+
+Honest scope: this is a **narrow, contrarian probe**, not a comprehensive leaderboard. Treat it as a complement to — and an independent sanity-check on — the works below.
+
+## Related work — 2026 skill benchmarks
+
+By early 2026 the "do agent skills help?" question is an active research area. The papers most directly adjacent to skillbench (all arXiv preprints; figures are author-reported, not independently verified at time of writing):
+
+| Work | What it does | Relation to skillbench |
+|---|---|---|
+| **SkillsBench** ([arXiv:2602.12670](https://arxiv.org/abs/2602.12670), BenchFlow) | Self-described "first benchmark to systematically evaluate how Agent Skills improve agent performance": paired vanilla-vs-skill, ~84 tasks / 11 domains / 7,308 trajectories, run **inside Claude Code / Gemini CLI / Codex CLI**; +16.2pp avg, 16 tasks negative; explicitly notes harness mediation. | Closest prior art; owns the "first / general benchmark" claim. skillbench differs by targeting community prompt-skills + cost×quality + CI. |
+| **How Well Do Agentic Skills Work in the Wild** ([arXiv:2604.04323](https://arxiv.org/abs/2604.04323), UCSB/MIT) | 34,198 real SKILL.md skills, retrieval-at-scale inside native harnesses; benefit **degrades toward baseline** as conditions get realistic (some models drop below baseline). | Strong evidence skills don't reliably help; focuses on retrieval-at-scale, not cost. |
+| **SkillTester** ([arXiv:2603.28815](https://arxiv.org/abs/2603.28815), Peking Univ.) | Paired baseline-vs-skill utility; a skill counts as useful only if it enables a new pass **or reduces token cost / elapsed time**. | Closest on the token-cost dimension. |
+| **SkillReducer** ([arXiv:2603.29919](https://arxiv.org/abs/2603.29919), HKUST) | 55,315 public skills; directly measures token-cost-vs-quality of skill content; "less-is-more" (heavy compression, +2.8% quality). | Adjacent: optimizes skill content rather than benchmarking outcomes. |
+| **AgentSkillOS** ([arXiv:2603.02176](https://arxiv.org/abs/2603.02176), Shanghai AI Lab) | Skills benchmark of 30 tasks, LLM-judge pairwise (Bradley-Terry) vs vanilla Claude Code. | Quality-only; reports no token/cost — a contrast skillbench fills. |
+
+## Other references
+
+- **Sypherd et al. — "Token Cost"** ([arXiv:2505.14880](https://arxiv.org/abs/2505.14880)): establishes evaluating prompting strategies by efficiency (performance per token); "increased token usage → drastically diminishing returns". The conceptual backbone, but measured on bare benchmarks, not a harness or skills.
+- **Vercel — "AGENTS.md outperforms skills in our agent evals"** (Jan 2026): measured pass-rate no-docs 53% / Skills 53% (**+0pp**, the skill *didn't fire 56% of the time*) / Skills+instructions 79% / static AGENTS.md 100%. A blog, not a benchmark. <https://vercel.com/blog/agents-md-outperforms-skills-in-our-agent-evals>
 - **Scott Logic — "Ponytail, YAGNI, and the problem with prompt benchmarks"** (Jun 2026): the "ponytail" benchmark is misleading because the **baseline was artificially handicapped** (the hook fired on the baseline too). The motivation for skillbench's objective oracle + fair baseline. <https://blog.scottlogic.com/2026/06/16/ponytail-yagni-and-the-problem-with-prompt-benchmarks.html>
 - **Anthropic — "Adding Error Bars to Evals"** (Miller 2024): the lesson → a **paired-difference test on the same task** (skillbench runs the same task in both arms). <https://www.anthropic.com/research/statistical-approach-to-model-evals>
 - **SWE-bench** (MIT): the **FAIL_TO_PASS / PASS_TO_PASS** concept + resolve-rate. <https://github.com/SWE-bench/SWE-bench>
 - **Aider polyglot benchmark** (Exercism, Python track MIT): source of the 3 real fixture tasks. <https://github.com/Aider-AI/polyglot-benchmark>
-- **Chroma — "Context Rot"** (2025) & **Sypherd et al. "Token Cost"** (arXiv:2505.14880): "more context ≠ better"; Token Cost = tokens per quality-point. <https://www.trychroma.com/research/context-rot>
+- **Chroma — "Context Rot"** (2025): "more context ≠ better" — quality degrades as the context window fills. <https://www.trychroma.com/research/context-rot>
